@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather API Application</title>
+    <style>
+        body{
+            font-family: Arial , sans-serif;
+            background-color: hsl(0, 0%, 95%);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .weather-form{
+            margin: 20px;
+        }
+        .city-inp{
+            padding: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: 2px solid hsl(0, 0%, 20%, 0.3);
+            border-radius: 10px;
+            margin: 10px;
+            width: 300px;
+        }
+        button{
+            padding: 10px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        button:hover{
+            background-color: rgb(0, 190, 0);
+        }
+        .card{
+            background: linear-gradient(180deg , hsl(210, 100%, 75%) , hsl(40, 100%, 75%));
+            padding: 50px;
+            box-shadow: 2px 2px 5px hsla(0, 0%, 0%, 0.5);
+            min-width:300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1{
+            font-size: 2rem;
+            margin-top: 0;
+            margin-bottom: 26px;
+        }
+        p{
+            font-size: 1.5rem;
+            margin: 5px 0;
+        }
+        .citydisp, .tempdisp{
+            font-size: 3rem;
+            font-weight: bold;
+            color: black;
+            margin-bottom: 26px;
+        }
+        .humiditydisp{
+            font-weight: bold;
+            margin-bottom: 26px;
+        }
+        .descdisp{
+            font-style: italic;
+            font-weight: bold;
+            font-size: 2rem;
+        }
+        .weatheremoji{
+            margin: 0;
+            font-size: 6.5rem;
+        }
+        .errordisp{
+            font-size: 2rem;
+            font-weight: bold;
+            color: hsla(0, 0%, 0%, 0.75);
+        }
+    </style>
+</head>
+<body>
+    <form action="" class="weather-form">
+        <input type="text" class="city-inp" placeholder="Enter City">
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="card" style="display: none;">
+        <!-- <h1 class="citydisp">Miami</h1>
+        <p class="tempdisp">90°</p>
+        <p class="humiditydisp">Humidity: 75%</p>
+        <p class="descdisp">clear skies</p>
+        <p class="weatheremoji">🌞</p>
+        <p class="errordisp">plaese enter a city</p> -->
+    </div>
+</body>
+
+<script>
+    const weatherform = document.querySelector(".weather-form");
+    const cityinput = document.querySelector(".city-inp");
+    const cards = document.querySelector(".card");
+    const apikey = "2da5899f741a40c9fbdb159677cc4c63";
+
+    weatherform.addEventListener("submit", async event => {
+
+        event.preventDefault();
+
+        const city = cityinput.value;
+        if(city){
+            try{
+                const weatherData = await getweatherData(city);
+                displayweatherinfo(weatherData);
+            }
+            catch(error){
+                console.log(error);
+                displerr(error);
+            }
+        }
+        else{
+            displerr('please enter city name');
+        }
+    });
+
+    async function getweatherData(city) {
+        const apiurl = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apikey}`;
+
+        const response = await fetch(apiurl);
+
+        console.log(response);
+
+        if(!response.ok){
+            throw new Error("could not fetch data");
+
+        }
+        return await response.json();
+    }
+
+    function displayweatherinfo(data){
+        console.log(data);
+        const {name : city,
+            main : {temp, humidity},
+            weather : [{description , id}] } = data;
+
+            cards.textContent = '';
+            cards.style.display = "flex";
+
+            const citydisp = document.createElement("h1");
+            const tempdisp = document.createElement("p");
+            const humiditydisp = document.createElement("p");
+            const descdisp = document.createElement("p");
+            const weatheremoji = document.createElement("p");
+
+            citydisp.textContent = city;
+            tempdisp.textContent = `${((temp - 273.15) * (9/5) + 32).toFixed(1)}°F`;
+            humiditydisp.textContent =  `Humidity: ${humidity}%`;
+            descdisp.textContent = description;
+            weatheremoji.textContent = getemoji(id);
+
+            citydisp.classList.add("citydisp");
+            tempdisp.classList.add("tempdisp");
+            humiditydisp.classList.add("humiditydisp");
+            descdisp.classList.add("descdisp");
+            weatheremoji.classList.add("weatheremoji")
+
+            cards.appendChild(citydisp);
+            cards.appendChild(tempdisp);
+            cards.appendChild(humiditydisp);
+            cards.appendChild(descdisp);
+            cards.appendChild(weatheremoji);
+    }
+
+    function getemoji(weathid){
+
+        switch(true){
+            case(weathid >= 200 && weathid < 300):
+                return '⚡';
+            case(weathid >= 300 && weathid < 400):
+                return '⚡';
+            case(weathid >= 500 && weathid < 600):
+                return '⚡';
+            case(weathid >= 600 && weathid < 700):
+                return '❄';
+            case(weathid >= 700 && weathid < 800):
+                return '🌧';
+            case(weathid === 800):
+                return '🌞';
+            case(weathid >= 801 && weathid < 810):
+                return '☁';
+            default:
+                return "?";
+        }
+    }
+
+    function displerr(msg){
+
+        const errordisp = document.createElement('p');
+        errordisp.textContent= msg;
+        errordisp.classList.add("errordisp");
+
+        cards.textContent = '';
+        cards.style.display= 'flex';
+        cards.appendChild(errordisp);
+    }
+</script>
+</html>
